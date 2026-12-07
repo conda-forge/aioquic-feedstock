@@ -2,7 +2,7 @@
 schema_version: 1
 
 context:
-  version: "1.9.2"
+  version: "1.9.3"
   python_check_max: "3.15"
   skip_any: |-
     not-a-test
@@ -21,7 +21,7 @@ package:
 
 source:
   url: https://files.pythonhosted.org/packages/source/a/aioquic/aioquic-${{ version }}.tar.gz
-  sha256: badbe512bc69f45e52414159a050140eab0f7ba3f91aab228e55dfa42f409504
+  sha256: fbf52bbff84d7b0fe697fb4526f686a0783aaffe27e0ecf07ebe397f72f44d36
 
 build:
   skip:

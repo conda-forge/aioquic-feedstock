@@ -2,16 +2,11 @@
 schema_version: 1
 
 context:
-  version: "1.9.3"
+  version: "1.10.0"
   python_check_max: "3.15"
-  skip_any: |-
+  skips: |-
     not-a-test
     connect_and_serve_ipv6
-  skip_ppc: |-
-    client_unsupported_certificate_key
-  skips: |-
-    ${{ skip_any }}
-    ${{ skip_ppc if target_platform == "linux-ppc64le" }}
   pytest_k: |-
     not ( ${{ skips | split | sort | join(" or ") }} )
 
@@ -21,50 +16,27 @@ package:
 
 source:
   url: https://files.pythonhosted.org/packages/source/a/aioquic/aioquic-${{ version }}.tar.gz
-  sha256: fbf52bbff84d7b0fe697fb4526f686a0783aaffe27e0ecf07ebe397f72f44d36
+  sha256: 3a97a3e71662b101adb21f1c84ac7a26c007ebfd21e173e1ee4390c2509c570b
 
 build:
-  skip:
-    - is_abi3 and not is_python_min
-    # a compatible `cryptography >=28` is no longer available
-    #   https://github.com/conda-forge/cryptography-feedstock/issues/183
-    - target_platform == "linux-ppc64le"
   number: 0
+  noarch: python
   script:
     - ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation --disable-pip-version-check --check-build-dependencies
-  python:
-    version_independent: ${{ is_abi3 }}
 
 requirements:
-  build:
-    - ${{ compiler("c") }}
-    - ${{ stdlib("c") }}
-    - if: build_platform != target_platform
-      then:
-        - python ${{ python_min ~ ".*" if is_python_min }}
-        - cross-python_${{ target_platform }}
   host:
     - pip
     - setuptools >=70.1
-    - if: is_abi3
-      then:
-        - python ${{ python_min }}.*
-        - python-abi3
-      else:
-        - python
+    - python ${{ python_min }}.*
   run:
     - certifi
     - cryptography >=48.0.0
     - openssl
     - pylsqpack >=1.1.1,<2.0.0
     - pyopenssl >=24
+    - python >=${{ python_min }}
     - service-identity >=24.1.0
-    - if: is_abi3
-      then:
-        - python >=${{ python_min }}
-        - python-abi3
-      else:
-        - python
 
 tests:
   - package_contents:
@@ -75,18 +47,11 @@ tests:
         - aioquic/**
         - aioquic-${{ version }}.dist-info/**
   - python:
-      imports:
-        - aioquic
-        - aioquic._buffer
-        - aioquic._crypto
+      imports: aioquic
       pip_check: true
       python_version:
-        - if: is_abi3
-          then:
-            - ${{ python_min }}.*
-            - ${{ python_check_max }}.*
-          else:
-            - "*"
+        - ${{ python_min }}.*
+        - ${{ python_check_max }}.*
   - files:
       source:
         - tests/**
@@ -94,19 +59,9 @@ tests:
       run:
         - coverage
         - pytest
-        - if: is_abi3
-          then:
-            - abi3audit
-            - python ${{ python_min }}.*
     script:
       - coverage run --source=aioquic --branch -m pytest -vv --tb=long --color=yes -k "${{ pytest_k }}"
-      - if: linux
-        then: coverage report --show-missing --skip-covered --fail-under=99
-      - if: is_abi3
-        then:
-          - if: unix
-            then: abi3audit -s -v --assume-minimum-abi3 ${{ python_min }} "${SP_DIR}/aioquic/_buffer.abi3.so"
-            else: abi3audit -s -v --assume-minimum-abi3 ${{ python_min }} "%SP_DIR%\aioquic\_buffer.pyd"
+      - coverage report --show-missing --skip-covered --fail-under=99
 
 about:
   summary: An implementation of QUIC and HTTP/3

@@ -31,12 +31,10 @@ requirements:
     - python ${{ python_min }}.*
   run:
     - certifi
-    - cryptography >=48.0.0
+    - cryptography >=51.0.0
     - openssl
     - pylsqpack >=1.1.1,<2.0.0
-    - pyopenssl >=24
     - python >=${{ python_min }}
-    - service-identity >=24.1.0
 
 tests:
   - package_contents:
